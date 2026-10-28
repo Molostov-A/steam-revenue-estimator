@@ -53,11 +53,18 @@ async function fetchJson(url, headers) {
     signal: AbortSignal.timeout(20000),
   });
   if (!res.ok) throw new Error('HTTP ' + res.status);
-  return res.json();
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    const err = new Error('Steam вернул не-JSON ответ (вероятно, ограничение запросов)');
+    err.status = 502;
+    throw err;
+  }
 }
 
 async function getAppDetails(appid) {
-  const url = `https://store.steampowered.com/api/appdetails?appids=${appid}&cc=us&l=english&filters=basic,price_overview,release_date,genres,categories,platforms`;
+  const url = `https://store.steampowered.com/api/appdetails?appids=${appid}&cc=us&l=english&filters=basic,price_overview,release_date,genres,categories,platforms,recommendations`;
   const json = await fetchJson(url);
   const entry = json && json[appid];
   if (!entry || !entry.success) {
@@ -68,12 +75,6 @@ async function getAppDetails(appid) {
   return entry.data;
 }
 
-async function getAppReviews(appid) {
-  const url = `https://store.steampowered.com/appreviews/${appid}?json=1&filter=all&language=all&num_per_page=0&purchase_type=all`;
-  const json = await fetchJson(url);
-  return json && json.query_summary ? json.query_summary : null;
-}
-
 async function handleApp(req, res, query) {
   const appid = extractAppId(query.get('url') || query.get('appid'));
   if (!appid) {
@@ -81,9 +82,18 @@ async function handleApp(req, res, query) {
   }
 
   try {
-    const [details, reviews] = await Promise.all([getAppDetails(appid), getAppReviews(appid)]);
+    const details = await getAppDetails(appid);
 
     const priceOverview = details.price_overview || null;
+    const rec = details.recommendations || null;
+    const reviews = rec && rec.total ? {
+      total: rec.total,
+      positive: null,
+      negative: null,
+      score: null,
+      scoreDesc: null,
+    } : null;
+
     const result = {
       ok: true,
       appid,
@@ -100,13 +110,7 @@ async function handleApp(req, res, query) {
       comingSoon: !!(details.release_date && details.release_date.coming_soon),
       headerImage: details.header_image || null,
       genres: (details.genres || []).map(g => g.description),
-      reviews: reviews ? {
-        total: reviews.total_reviews,
-        positive: reviews.total_positive,
-        negative: reviews.total_negative,
-        score: reviews.review_score,
-        scoreDesc: reviews.review_score_desc,
-      } : null,
+      reviews,
     };
     sendJson(res, 200, result);
   } catch (err) {
