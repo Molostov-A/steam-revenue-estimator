@@ -12,6 +12,11 @@
   <header class="topbar">
     <h1>Steam Revenue Estimator</h1>
     <p class="subtitle">Оценка выручки и дохода разработчика по количеству отзывов (метод Boxleiter / review-to-sales ratio)</p>
+    <nav class="topnav">
+      <a href="./index.html">Выручка</a>
+      <span class="sep">·</span>
+      <a href="./wishlist.html">Прогноз покупок по вишлистам</a>
+    </nav>
   </header>
 
   <main>
@@ -26,11 +31,12 @@
         <input id="url-input" type="text" placeholder="https://store.steampowered.com/app/413150/..." />
         <button id="fetch-btn" class="btn primary">Загрузить данные</button>
       </div>
-      <div id="url-status" class="status"></div>
+      <div id="url-status" class="status" role="status"></div>
       <div id="fetched-meta" class="meta hidden"></div>
+      <button id="complete-manually" class="btn hidden">Перенести данные в ручной режим</button>
     </section>
 
-    <!-- MODE 2 / shared form -->
+    <!-- MODE 2 / manual form -->
     <section id="panel-manual" class="panel">
       <div class="hint">Заполните только то, что знаете. Пустые поля заполняются значениями по умолчанию (помечены).</div>
 
@@ -40,7 +46,7 @@
           <label>Количество отзывов (всего)
             <input id="reviews" type="number" min="0" step="1" placeholder="напр. 10 000" />
           </label>
-          <label>Текущая цена (USD)
+          <label>Базовая цена (USD)
             <input id="price" type="number" min="0" step="0.01" placeholder="напр. 19.99" />
           </label>
           <label>Год релиза
@@ -55,7 +61,7 @@
             <input id="owners" type="number" min="0" step="1" placeholder="пропускает расчёт от отзывов" />
           </label>
           <label>…или валовая выручка напрямую (USD)
-            <input id="gross" type="number" min="0" step="1" placeholder="пропускает расчёт выше" />
+            <input id="gross" type="number" min="0" step="0.01" placeholder="пропускает расчёт выше" />
           </label>
         </div>
       </fieldset>
@@ -64,23 +70,23 @@
         <legend>Коэффициент «продажи на 1 отзыв» (review ratio)</legend>
         <div class="grid three">
           <label>Мин.
-            <input id="ratioMin" type="number" min="1" step="0.5" class="ratio-in" />
+            <input id="ratioMin" type="number" min="1" step="any" class="ratio-in" />
           </label>
           <label>Наиболее вероятный
-            <input id="ratioMode" type="number" min="1" step="0.5" class="ratio-in" />
+            <input id="ratioMode" type="number" min="1" step="any" class="ratio-in" />
           </label>
           <label>Макс.
-            <input id="ratioMax" type="number" min="1" step="0.5" class="ratio-in" />
+            <input id="ratioMax" type="number" min="1" step="any" class="ratio-in" />
           </label>
         </div>
         <button id="ratio-suggest" class="btn small">Подобрать по году и цене</button>
-        <div class="hint">Диапазон зависит от года релиза, цены, жанра, скидок и пр. По умолчанию: 20–30–55 (без года), новее — ниже.</div>
+        <div class="hint">Оставьте все три значения пустыми, чтобы подобрать диапазон по году и цене.</div>
       </fieldset>
 
       <fieldset>
         <legend>Коэффициент скидок (доля от цены, которую реально платят)</legend>
         <div class="grid three">
-          <label>Мин. (мало скидок)
+          <label>Мин. (больше продаж со скидкой)
             <input id="discountMin" type="number" min="0.01" max="1" step="0.01" value="0.4" />
           </label>
           <label>Наиболее вероятный
@@ -137,6 +143,7 @@
         <button id="calc-btn" class="btn primary">Рассчитать</button>
         <button id="clear-btn" class="btn">Очистить</button>
       </div>
+      <div id="manual-status" class="status error" role="alert"></div>
     </section>
 
     <!-- RESULTS -->
@@ -182,7 +189,8 @@
     <p>Модель оценочная. Не является финансовым советом.</p>
   </footer>
 
-  <script>window.STEAM_ESTIMATOR_API = 'https://steam-api.duckdns.org';</script>
+  <script src="api-config.js"></script>
+  <script src="revenue.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

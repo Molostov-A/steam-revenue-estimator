@@ -1,0 +1,12 @@
+{
+  "version": "0.1-provisional",
+  "note": "Предварительные коэффициенты общих продаж Steam на один вишлист на момент релиза. Сценарии требуют проверки на данных за 30 и 365 дней. Поправки по цене и жанру равны 1.",
+  "month1": { "pessimistic": 0.12, "base": 0.20, "optimistic": 0.30 },
+  "year1": { "pessimistic": 0.25, "base": 0.40, "optimistic": 0.55 },
+  "priceFactor": [
+    { "maxUsd": 10, "factor": 1.0 },
+    { "maxUsd": 30, "factor": 1.0 },
+    { "maxUsd": null, "factor": 1.0 }
+  ],
+  "genreFactor": { "other": 1.0 }
+}

@@ -1,0 +1,14 @@
+{
+  "version": "0.1-provisional",
+  "asOf": "2026-10",
+  "note": "Опорные точки «позиция в топе вишлистов → число вишлистов». Предварительные, из публичных оценок GameDiscoverCo и Alinea Analytics (2025–2026). Опорные точки 2022 года устарели (инфляция вишлистов) и в таблицу не включены.",
+  "maxRank": 5000,
+  "rankSpread": { "low": 0.6, "high": 1.6 },
+  "anchors": [
+    { "rank": 1,    "wishlists": 3700000, "note": "оценка, Alinea 2026" },
+    { "rank": 2,    "wishlists": 2600000, "note": "Alinea 2026" },
+    { "rank": 3,    "wishlists": 2500000, "note": "Alinea 2026" },
+    { "rank": 250,  "wishlists": 191000,  "note": "GameDiscoverCo" },
+    { "rank": 1000, "wishlists": 44000,   "note": "GameDiscoverCo" }
+  ]
+}

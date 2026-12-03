@@ -1,0 +1,1 @@
+window.STEAM_ESTIMATOR_API = '';

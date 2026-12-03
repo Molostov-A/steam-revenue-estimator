@@ -1,0 +1,47 @@
+name: Publish GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm test
+      - uses: actions/configure-pages@v5
+      - name: Configure Steam API
+        env:
+          STEAM_ESTIMATOR_API: ${{ vars.STEAM_ESTIMATOR_API || 'https://steam-api.duckdns.org' }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const api = new URL(process.env.STEAM_ESTIMATOR_API);
+          if (api.protocol !== 'https:' || api.username || api.password || api.pathname !== '/' || api.search || api.hash) {
+            throw new Error('STEAM_ESTIMATOR_API must be an HTTPS origin');
+          }
+          fs.writeFileSync('public/api-config.js', 'window.STEAM_ESTIMATOR_API = ' + JSON.stringify(api.origin) + ';\n');
+          NODE
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

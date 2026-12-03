@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Прогноз покупок по вишлистам</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="wishlist.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Прогноз покупок по вишлистам</h1>
+    <p class="subtitle">Оценка числа покупок в 1-й месяц и 1-й год после релиза по количеству вишлистов. Оценка с широким разбросом, не гарантия.</p>
+    <nav class="topnav">
+      <a href="./index.html">Выручка</a>
+      <span class="sep">·</span>
+      <a href="./wishlist.html">Прогноз покупок по вишлистам</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel active">
+      <fieldset>
+        <legend>Базовые данные</legend>
+        <div class="grid">
+          <label>Количество вишлистов (на момент релиза)
+            <input id="wishlists" type="number" min="1" step="1" placeholder="напр. 50 000" />
+          </label>
+          <label>Подписчики страницы игры (необязательно)
+            <input id="followers" type="number" min="0" step="1" placeholder="для проверки" />
+          </label>
+          <label>Позиция в топе вишлистов (необязательно)
+            <input id="topRank" type="number" min="1" step="1" placeholder="для проверки" />
+          </label>
+        </div>
+        <div class="hint">
+          Вишлисты — это баланс (outstanding) на момент релиза, а не число добавлений.
+          Подписчики и позиция в топе — только для проверки: они не меняют введённые вишлисты,
+          но при сильном расхождении появится предупреждение.
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button id="calc-btn" class="btn primary">Рассчитать</button>
+        <button id="clear-btn" class="btn">Очистить</button>
+      </div>
+      <div id="status" class="status" role="status"></div>
+    </section>
+
+    <section id="results" class="results hidden">
+      <h2>Результаты</h2>
+
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Пессимистично</th>
+            <th class="col-base">Базовый</th>
+            <th>Оптимистично</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-label">Покупки за 1-й месяц</td>
+            <td id="m-pes">—</td>
+            <td id="m-base" class="col-base">—</td>
+            <td id="m-opt">—</td>
+          </tr>
+          <tr>
+            <td class="row-label">Покупки за 1-й год</td>
+            <td id="y-pes">—</td>
+            <td id="y-base" class="col-base">—</td>
+            <td id="y-opt">—</td>
+          </tr>
+          <tr>
+            <td class="row-label">Использовано вишлистов</td>
+            <td id="wl-pes">—</td>
+            <td id="wl-base" class="col-base">—</td>
+            <td id="wl-opt">—</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div id="input-check" class="meta-line"></div>
+
+      <div id="warnings" class="warnings hidden"></div>
+
+      <div class="disclaimer">
+        Предварительный прогноз общих продаж Steam. Разброс показывает сценарии с разными коэффициентами.
+      </div>
+
+      <details class="steps" open>
+        <summary>Как посчитано</summary>
+        <div class="steps-body">
+          <div id="sources-list" class="sources-block"></div>
+          <div class="hint" id="config-info"></div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <p>Модель оценочная. Не является финансовым советом.</p>
+  </footer>
+
+  <script src="api-config.js"></script>
+  <script src="wishlist.js"></script>
+</body>
+</html>

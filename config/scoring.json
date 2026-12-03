@@ -1,0 +1,7 @@
+{
+  "version": "0.1-provisional",
+  "note": "Веса источников (гипотеза: топ вишлистов точнее подписчиков; проверяется калибровкой). divergenceRatio — порог, после которого источники считаются расходящимися.",
+  "weights": { "rank": 0.6, "followers": 0.4 },
+  "divergenceRatio": 2.5,
+  "compoundWishlistUncertainty": true
+}

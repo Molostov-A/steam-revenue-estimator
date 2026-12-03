@@ -75,6 +75,22 @@ body {
   max-width: 640px;
 }
 
+.topnav {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+.topnav a {
+  color: var(--accent-light);
+  text-decoration: none;
+}
+
+.topnav a:hover { text-decoration: underline; }
+
+.topnav .sep { color: var(--muted); }
+
 main { max-width: 960px; margin: 0 auto; padding: 0 20px 48px; }
 
 /* ---------- tabs ---------- */
@@ -174,6 +190,7 @@ label input:focus, label select:focus, .field-row input:focus {
 label select { cursor: pointer; }
 
 input::placeholder { color: #6b7684; }
+label input[aria-invalid="true"] { border-color: #ef7b7b; }
 
 input[type=number] { -moz-appearance: textfield; }
 input[type=number]::-webkit-outer-spin-button,
@@ -245,6 +262,8 @@ label input:disabled {
 .status { margin-top: 12px; font-size: 14px; min-height: 20px; }
 .status.error { color: #ef7b7b; }
 .status.ok { color: var(--high); }
+#manual-status:empty { display: none; }
+#complete-manually { margin-top: 12px; }
 
 .meta {
   margin-top: 16px;
