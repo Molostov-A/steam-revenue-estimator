@@ -1,0 +1,40 @@
+name: Deploy Steam API
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: steam-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Deploy main over SSH
+        env:
+          DEPLOY_HOST: ${{ secrets.STEAM_API_DEPLOY_HOST }}
+          DEPLOY_KEY: ${{ secrets.STEAM_API_DEPLOY_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.STEAM_API_DEPLOY_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${DEPLOY_HOST:?}" "${DEPLOY_KEY:?}" "${DEPLOY_KNOWN_HOSTS:?}"
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" | tr -d '\r' > "$ssh_dir/deploy_key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          ssh -F /dev/null -T -i "$ssh_dir/deploy_key" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o "UserKnownHostsFile=$ssh_dir/known_hosts" \
+            -o ConnectTimeout=15 -o ServerAliveInterval=20 -o ServerAliveCountMax=3 \
+            "steam-deploy@$DEPLOY_HOST" "deploy $GITHUB_SHA"
+      - name: Check public API
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 10 https://steam-api.duckdns.org/api/health

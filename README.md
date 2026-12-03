@@ -100,6 +100,12 @@ npm start
 
 Для хостинга API запустите `npm start` на сервере с Node.js. При необходимости укажите порт через `PORT`. Документация по источнику публикации доступна в [GitHub Docs](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
+### Автодеплой API
+
+Workflow [Deploy Steam API](.github/workflows/api-deploy.yml) запускается при каждом пуше в `main`. Сервер скачивает этот коммит из GitHub, прогоняет тесты в отдельном каталоге, переключает релиз, перезапускает `steam-estimator.service` и проверяет `/api/health`. При неудачном старте сервер возвращается к предыдущему релизу, а запуск Actions завершается ошибкой.
+
+Доступ Actions настроен для отдельного пользователя `steam-deploy`. Его ключ разрешает только запуск команды деплоя. API работает от пользователя `steam-estimator`. Для установки и ротации ключа используется [скрипт настройки VPS](ops/install-steam-api-deploy.sh).
+
 ## API
 
 - `GET /api/app?url=<ссылка>` или `GET /api/app?appid=<id>` возвращает JSON с данными игры Steam. Отзывы покупателей Steam на всех языках загружаются через [GetAppReviews](https://partner.steamgames.com/doc/webapi/IUserReviewsService#GetAppReviews). Если сервис отзывов недоступен, используется `recommendations.total` из метаданных магазина, если он присутствует. `reviews: null` означает, что счётчик получить не удалось.
